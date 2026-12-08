@@ -1,8 +1,8 @@
 """Interfaz de consola para una tienda pequeña."""
 
 from carrito import Cart, Coupon
-from catalogo import Catalog, Product
-from pedidos import checkout
+from catalogo import Catalog, Product, crear_catalogo_inicial
+from pedidos import checkout, shipping_cost
 
 
 def format_money(amount_cents: int) -> str:
@@ -18,8 +18,9 @@ def mostrar_catalogo(catalog: Catalog) -> None:
     print("\nCatálogo")
     for product in catalog.products():
         print(
-            f"{product.product_id}: {product.name} | "
-            f"{format_money(product.price_cents)} | existencias: {product.stock}"
+            f"{product.product_id}: {product.name} | {product.category} | "
+            f"{format_money(product.price_cents)} | existencias: {product.stock} | "
+            f"{product.availability}"
         )
 
 
@@ -32,9 +33,15 @@ def mostrar_carrito(cart: Cart, catalog: Catalog, coupon: Coupon | None) -> None
     for product_id, quantity in quantities.items():
         product = catalog.get_product(product_id)
         print(f"- {quantity} x {product.name}")
-    print(f"Subtotal: {format_money(cart.subtotal(catalog))}")
+    subtotal = cart.subtotal(catalog)
+    discount = cart.discount(catalog, coupon)
+    shipping = shipping_cost(subtotal)
+    print(f"Subtotal: {format_money(subtotal)}")
     if coupon is not None:
         print(f"Cupón aplicado: {coupon.code}")
+    print(f"Descuento: {format_money(discount)}")
+    print(f"Envío: {format_money(shipping)}")
+    print(f"Total: {format_money(subtotal - discount + shipping)}")
 
 
 def administrar_inventario(catalog: Catalog) -> None:
@@ -56,12 +63,7 @@ def administrar_inventario(catalog: Catalog) -> None:
 
 
 def main() -> None:
-    catalog = Catalog(
-        [
-            Product("CAFE-01", "Café molido", 15_900, 10),
-            Product("TE-01", "Té de manzanilla", 8_500, 5),
-        ]
-    )
+    catalog = crear_catalogo_inicial()
     cart = Cart()
     available_coupon = Coupon("BIENVENIDA10", 10, 30_000)
     applied_coupon: Coupon | None = None
@@ -95,13 +97,13 @@ def main() -> None:
                 applied_coupon = available_coupon
                 print("Cupón aplicado")
             elif option == "4":
-                order = checkout(
-                    cart,
-                    catalog,
-                    input("Número de pedido: ").strip(),
-                    applied_coupon,
-                )
+                order = checkout(cart, catalog, applied_coupon)
                 print(f"Pedido confirmado: {order.order_number}")
+                for line in order.lines:
+                    print(f"- {line.quantity} x {line.product_name}")
+                print(f"Subtotal: {format_money(order.subtotal_cents)}")
+                print(f"Descuento: {format_money(order.discount_cents)}")
+                print(f"Envío: {format_money(order.shipping_cents)}")
                 print(f"Total: {format_money(order.total_cents)}")
                 applied_coupon = None
             elif option == "5":

@@ -1,18 +1,20 @@
 # Tienda en línea
 
-Proyecto académico de una tienda por consola para explorar un catálogo, administrar un carrito y confirmar pedidos.
+Proyecto académico de consola y web para explorar un catálogo, administrar un carrito y confirmar pedidos.
 
 Demo desplegada: [Tienda en línea](http://yorch12.github.io/tienda-online/web/).
 
-Las reglas de productos e inventario están en `catalogo.py`, las del carrito y los cupones en `carrito.py`, y las de pedidos y envío en `pedidos.py`. `main.py` ofrece el menú de consola y coordina las operaciones; también incluye la presentación del catálogo y carrito, y la interacción para administrar inventario.
+Las reglas de catálogo y existencias están en `catalogo.py`, las del carrito y los cupones en `carrito.py`, y las de pedidos en `pedidos.py`. `main.py` conserva la interfaz de consola; `web/` ofrece la interfaz web y `web/puente.py` conecta sus acciones con Python.
 
 ## Qué hace
 
-- Inicia con 2 productos: café molido a $159 MXN y té de manzanilla a $85 MXN.
+- Muestra 12 productos inventados con categoría, código, precio, existencias y disponibilidad.
+- Permite buscar, filtrar por categoría o disponibilidad, y ordenar por nombre o precio.
+- Permite agregar, cambiar y quitar productos del carrito; Python valida las cantidades y existencias.
 - Ofrece 1 cupón de 10% de descuento para compras desde $300 MXN.
 - Cobra $99 MXN de envío para subtotales menores a $500 MXN; desde $500 MXN el envío es gratis.
-- Permite consultar el catálogo y carrito, agregar productos y aplicar el cupón.
-- Confirma pedidos, calcula sus importes y descuenta las unidades vendidas del inventario.
+- Genera el número de pedido y muestra el resumen al confirmar; las existencias se actualizan entonces.
+- Es una simulación: no procesa pagos ni solicita datos personales.
 
 Consulta las reglas y requerimientos en [DOCUMENTACION.md](DOCUMENTACION.md).
 
@@ -23,13 +25,18 @@ Requiere Python 3.12. Desde la carpeta del proyecto:
 ```bash
 python -m pip install -r requirements.txt
 python main.py
-python -m pytest -q  # 13 pruebas
+python -m pytest -q  # 22 pruebas
 ```
+
+Para probar la web, desde la raíz ejecuta `python -m http.server 8000` y abre `http://localhost:8000/web/`.
 
 ## Estructura
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── .gitignore
 ├── DOCUMENTACION.md
 ├── README.md
@@ -38,6 +45,11 @@ python -m pytest -q  # 13 pruebas
 ├── main.py
 ├── pedidos.py
 ├── requirements.txt
+├── web/
+│   ├── app.js
+│   ├── estilos.css
+│   ├── index.html
+│   └── puente.py
 └── tests/
     └── test_tienda.py
 ```

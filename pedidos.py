@@ -1,12 +1,14 @@
 """Confirmación de pedidos y costo de envío."""
 
 from dataclasses import dataclass
+from uuid import uuid4
 
 from carrito import Cart, Coupon
 from catalogo import Catalog
 
 FREE_SHIPPING_THRESHOLD_CENTS = 50_000
 STANDARD_SHIPPING_CENTS = 9_900
+_used_order_numbers: set[str] = set()
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,15 +36,19 @@ def shipping_cost(subtotal_cents: int) -> int:
     return 0
 
 
+def _generate_order_number() -> str:
+    while True:
+        order_number = f"PED-{uuid4().hex.upper()}"
+        if order_number not in _used_order_numbers:
+            _used_order_numbers.add(order_number)
+            return order_number
+
+
 def checkout(
     cart: Cart,
     catalog: Catalog,
-    order_number: str,
     coupon: Coupon | None = None,
 ) -> Order:
-    if not order_number.strip():
-        raise ValueError("El número de pedido no puede estar vacío.")
-
     quantities = cart.quantities()
     # R06: no se genera un pedido sin partidas.
     if not quantities:
@@ -63,6 +69,7 @@ def checkout(
     )
 
     # R07: el catálogo valida y descuenta todas las partidas antes de vaciar el carrito.
+    order_number = _generate_order_number()
     catalog.decrement_stock(quantities)
     order = Order(
         order_number=order_number,

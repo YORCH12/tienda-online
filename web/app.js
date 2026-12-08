@@ -1,20 +1,24 @@
 const statusMessage = document.querySelector("#status");
+const searchInput = document.querySelector("#search-products");
+const categoryFilter = document.querySelector("#category-filter");
+const availabilityFilter = document.querySelector("#availability-filter");
+const sortSelect = document.querySelector("#sort-products");
+const resultCount = document.querySelector("#result-count");
 const productList = document.querySelector("#product-list");
 const productSelect = document.querySelector("#product-select");
 const quantityInput = document.querySelector("#quantity");
-const addButton = document.querySelector("#add-button");
 const couponInput = document.querySelector("#coupon-code");
-const couponButton = document.querySelector("#coupon-button");
 const couponNote = document.querySelector("#coupon-note");
-const orderNumberInput = document.querySelector("#order-number");
-const checkoutButton = document.querySelector("#checkout-button");
 const cartLines = document.querySelector("#cart-lines");
 const subtotalValue = document.querySelector("#subtotal");
 const discountValue = document.querySelector("#discount");
 const shippingValue = document.querySelector("#shipping");
 const totalValue = document.querySelector("#total");
+const checkoutButton = document.querySelector("#checkout-button");
+const confirmation = document.querySelector("#confirmation");
 
 let pythonHandler;
+let products = [];
 
 function formatMoney(cents) {
   return new Intl.NumberFormat("es-MX", {
@@ -29,42 +33,123 @@ function setStatus(message, isError = false) {
 }
 
 function setControlsEnabled(enabled) {
-  productSelect.disabled = !enabled;
-  quantityInput.disabled = !enabled;
-  addButton.disabled = !enabled;
-  couponInput.disabled = !enabled;
-  couponButton.disabled = !enabled;
-  orderNumberInput.disabled = !enabled;
-  checkoutButton.disabled = !enabled;
+  for (const control of [
+    searchInput,
+    categoryFilter,
+    availabilityFilter,
+    sortSelect,
+    productSelect,
+    quantityInput,
+    document.querySelector("#add-button"),
+    couponInput,
+    document.querySelector("#coupon-button"),
+    checkoutButton,
+  ]) {
+    control.disabled = !enabled;
+  }
 }
 
-function renderCatalog(products) {
+function updateCategoryOptions() {
+  const selectedCategory = categoryFilter.value;
+  categoryFilter.replaceChildren();
+
+  const allCategories = document.createElement("option");
+  allCategories.value = "";
+  allCategories.textContent = "Todas";
+  categoryFilter.append(allCategories);
+
+  const categories = [...new Set(products.map((product) => product.category))]
+    .sort((left, right) => left.localeCompare(right, "es"));
+  for (const category of categories) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.append(option);
+  }
+  categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "";
+}
+
+function getVisibleProducts() {
+  const query = searchInput.value.trim().toLocaleLowerCase("es");
+  const category = categoryFilter.value;
+  const availability = availabilityFilter.value;
+  const visible = products.filter((product) => {
+    const matchesQuery = `${product.name} ${product.product_id}`
+      .toLocaleLowerCase("es")
+      .includes(query);
+    return matchesQuery
+      && (!category || product.category === category)
+      && (!availability || product.availability === availability);
+  });
+
+  if (sortSelect.value === "price-asc") {
+    visible.sort((left, right) => left.price_cents - right.price_cents);
+  } else if (sortSelect.value === "price-desc") {
+    visible.sort((left, right) => right.price_cents - left.price_cents);
+  } else {
+    visible.sort((left, right) => left.name.localeCompare(right.name, "es"));
+  }
+  return visible;
+}
+
+function renderCatalog() {
+  const visibleProducts = getVisibleProducts();
   productList.replaceChildren();
   productSelect.replaceChildren();
+  resultCount.textContent = `${visibleProducts.length} de ${products.length} productos`;
 
-  for (const product of products) {
+  if (visibleProducts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-products";
+    empty.textContent = "No hay productos que coincidan con esos filtros.";
+    productList.append(empty);
+  }
+
+  for (const product of visibleProducts) {
     const card = document.createElement("article");
     card.className = "product-card";
 
     const details = document.createElement("div");
+    details.className = "product-details";
     const name = document.createElement("h3");
     name.className = "product-name";
     name.textContent = product.name;
 
+    const code = document.createElement("p");
+    code.className = "product-code";
+    code.textContent = product.product_id;
+
+    const category = document.createElement("p");
+    category.className = "product-category";
+    category.textContent = product.category;
+
     const stock = document.createElement("p");
     stock.className = "product-stock";
-    stock.textContent = `Disponibles: ${product.stock}`;
-    details.append(name, stock);
+    stock.textContent = `Existencias: ${product.stock}`;
+    details.append(name, code, category, stock);
 
+    const purchaseInfo = document.createElement("div");
+    purchaseInfo.className = "product-purchase-info";
     const price = document.createElement("span");
     price.className = "product-price";
     price.textContent = formatMoney(product.price_cents);
-    card.append(details, price);
+
+    const availability = document.createElement("span");
+    const availabilityClass = {
+      Disponible: "availability-available",
+      "Últimas piezas": "availability-low",
+      Agotado: "availability-empty",
+    };
+    availability.className = `availability-badge ${availabilityClass[product.availability]}`;
+    availability.textContent = product.availability;
+    purchaseInfo.append(price, availability);
+    card.append(details, purchaseInfo);
     productList.append(card);
 
     const option = document.createElement("option");
     option.value = product.product_id;
-    option.textContent = product.name;
+    option.textContent = `${product.name} — ${formatMoney(product.price_cents)}`;
+    option.disabled = product.availability === "Agotado";
     productSelect.append(option);
   }
 }
@@ -82,19 +167,51 @@ function renderCart(state) {
       const item = document.createElement("li");
       item.className = "cart-line";
 
-      const details = document.createElement("span");
-      details.className = "cart-line-name";
-      details.textContent = line.name;
+      const details = document.createElement("div");
+      const name = document.createElement("p");
+      name.className = "cart-line-name";
+      name.textContent = line.name;
 
-      const detail = document.createElement("span");
+      const detail = document.createElement("p");
       detail.className = "cart-line-detail";
-      detail.textContent = `${line.quantity} × ${formatMoney(line.unit_price_cents)}`;
-      details.append(detail);
+      detail.textContent = `${line.quantity} × ${formatMoney(line.unit_price_cents)} = ${formatMoney(line.line_total_cents)}`;
+      details.append(name, detail);
 
-      const lineTotal = document.createElement("span");
-      lineTotal.className = "cart-line-total";
-      lineTotal.textContent = formatMoney(line.line_total_cents);
-      item.append(details, lineTotal);
+      const controls = document.createElement("div");
+      controls.className = "cart-controls";
+      const quantityLabel = document.createElement("label");
+      const quantityId = `quantity-${line.product_id}`;
+      quantityLabel.htmlFor = quantityId;
+      quantityLabel.textContent = "Cantidad";
+
+      const quantityField = document.createElement("input");
+      quantityField.id = quantityId;
+      quantityField.type = "number";
+      quantityField.step = "any";
+      quantityField.value = String(line.quantity);
+      quantityField.setAttribute("aria-label", `Cantidad de ${line.name}`);
+
+      const updateButton = document.createElement("button");
+      updateButton.className = "button button-small button-light";
+      updateButton.type = "button";
+      updateButton.textContent = "Actualizar";
+      updateButton.addEventListener("click", () => {
+        perform("set_quantity", {
+          product_id: line.product_id,
+          quantity: Number(quantityField.value),
+        });
+      });
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "button button-small button-remove";
+      removeButton.type = "button";
+      removeButton.textContent = "Quitar";
+      removeButton.addEventListener("click", () => {
+        perform("remove", { product_id: line.product_id });
+      });
+
+      controls.append(quantityLabel, quantityField, updateButton, removeButton);
+      item.append(details, controls);
       cartLines.append(item);
     }
   }
@@ -106,10 +223,51 @@ function renderCart(state) {
   couponNote.textContent = state.applied_coupon
     ? `Cupón aplicado: ${state.applied_coupon}`
     : "";
+  checkoutButton.disabled = state.lines.length === 0;
+}
+
+function renderConfirmation(order) {
+  confirmation.replaceChildren();
+  confirmation.hidden = false;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Pedido confirmado";
+  const orderNumber = document.createElement("p");
+  orderNumber.className = "confirmation-number";
+  orderNumber.textContent = `Número de pedido: ${order.order_number}`;
+
+  const lines = document.createElement("ul");
+  lines.className = "confirmation-lines";
+  for (const line of order.lines) {
+    const item = document.createElement("li");
+    item.textContent = `${line.quantity} × ${line.name} — ${formatMoney(line.line_total_cents)}`;
+    lines.append(item);
+  }
+
+  const summary = document.createElement("dl");
+  summary.className = "confirmation-totals";
+  for (const [label, cents] of [
+    ["Subtotal", order.subtotal_cents],
+    ["Descuento", order.discount_cents],
+    ["Envío", order.shipping_cents],
+    ["Total", order.total_cents],
+  ]) {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const value = document.createElement("dd");
+    value.textContent = formatMoney(cents);
+    row.append(term, value);
+    summary.append(row);
+  }
+
+  confirmation.append(heading, orderNumber, lines, summary);
 }
 
 function renderState(state) {
-  renderCatalog(state.products);
+  products = state.products;
+  updateCategoryOptions();
+  renderCatalog();
   renderCart(state);
 }
 
@@ -135,12 +293,20 @@ async function perform(action, fields = {}) {
       return response;
     }
 
-    if (action === "add") {
+    confirmation.hidden = true;
+    if (response.notice) {
+      setStatus(response.notice);
+    } else if (action === "add") {
       setStatus("Producto agregado al carrito.");
+    } else if (action === "set_quantity") {
+      setStatus("Cantidad actualizada.");
+    } else if (action === "remove") {
+      setStatus("Producto quitado del carrito.");
     } else if (action === "coupon") {
       setStatus("Cupón aplicado.");
     } else if (action === "checkout") {
-      setStatus(`Pedido ${response.result.order_number} confirmado. Total: ${formatMoney(response.result.total_cents)}.`);
+      renderConfirmation(response.result);
+      setStatus(`Pedido ${response.result.order_number} confirmado.`);
     } else {
       setStatus("Tienda lista.");
     }
@@ -169,14 +335,16 @@ document.querySelector("#coupon-form").addEventListener("submit", async (event) 
 
 document.querySelector("#checkout-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const response = await perform("checkout", {
-    order_number: orderNumberInput.value,
-  });
+  const response = await perform("checkout");
   if (response?.ok) {
-    orderNumberInput.value = "";
     couponInput.value = "";
   }
 });
+
+for (const filter of [searchInput, categoryFilter, availabilityFilter, sortSelect]) {
+  filter.addEventListener("input", renderCatalog);
+  filter.addEventListener("change", renderCatalog);
+}
 
 async function start() {
   try {

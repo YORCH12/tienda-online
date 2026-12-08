@@ -132,6 +132,18 @@ h1 span {
   color: #a13d2a;
 }
 
+.simulation-notice {
+  width: fit-content;
+  margin: 0 auto 20px;
+  padding: 9px 14px;
+  border: 1px solid #dce6c6;
+  border-radius: 999px;
+  color: #526347;
+  background: #f0f5e6;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
 .store-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
@@ -178,6 +190,42 @@ h2 {
   gap: 10px;
 }
 
+.catalog-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tool-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 0.74rem;
+}
+
+.tool-field input,
+.tool-field select {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 0.82rem;
+}
+
+.result-count {
+  min-height: 15px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+
+.empty-products {
+  margin: 0;
+  padding: 18px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
 .product-card {
   display: flex;
   align-items: center;
@@ -189,10 +237,26 @@ h2 {
   background: #fff;
 }
 
+.product-details {
+  min-width: 0;
+}
+
 .product-name {
   margin: 0 0 5px;
   font-size: 0.96rem;
   font-weight: 700;
+}
+
+.product-code,
+.product-category {
+  display: inline-block;
+  margin: 0 7px 4px 0;
+  color: var(--muted);
+  font-size: 0.73rem;
+}
+
+.product-code {
+  font-variant-numeric: tabular-nums;
 }
 
 .product-stock {
@@ -201,11 +265,42 @@ h2 {
   font-size: 0.78rem;
 }
 
-.product-price {
+.product-purchase-info {
+  display: grid;
   flex: 0 0 auto;
+  justify-items: end;
+  gap: 8px;
+}
+
+.product-price {
   color: var(--green);
   font-size: 0.98rem;
   font-weight: 750;
+}
+
+.availability-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.availability-available {
+  color: #235a3d;
+  background: #e8f4e9;
+}
+
+.availability-low {
+  color: #81500a;
+  background: #fff1d2;
+}
+
+.availability-empty {
+  color: #8b3a31;
+  background: #f9e5e2;
 }
 
 .form-block {
@@ -320,19 +415,47 @@ input::placeholder {
 }
 
 .cart-line-name {
+  margin: 0;
   font-weight: 650;
 }
 
 .cart-line-detail {
-  display: block;
-  margin-top: 4px;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.77rem;
 }
 
-.cart-line-total {
+.cart-controls {
+  display: flex;
   flex: 0 0 auto;
-  font-weight: 700;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-controls label {
+  font-size: 0.7rem;
+}
+
+.cart-controls input {
+  width: 66px;
+  min-height: 38px;
+  padding: 0 7px;
+  font-size: 0.8rem;
+}
+
+.button-small {
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+
+.button-remove {
+  color: #8b3a31;
+  background: #f9e5e2;
+}
+
+.button-remove:hover {
+  background: #f2d5d0;
 }
 
 .coupon-form {
@@ -412,6 +535,59 @@ input::placeholder {
   font-size: 1.1rem;
 }
 
+.confirmation {
+  max-width: 650px;
+  margin: 22px auto 0;
+  padding: 25px clamp(20px, 4vw, 34px);
+  border: 1px solid #cfe0c8;
+  border-radius: 18px;
+  background: #f2f7ed;
+}
+
+.confirmation h2 {
+  margin-bottom: 8px;
+}
+
+.confirmation-number {
+  margin-bottom: 17px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.confirmation-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 15px;
+  border-bottom: 1px solid #dce6d5;
+  list-style: none;
+  font-size: 0.88rem;
+}
+
+.confirmation-totals {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0 0;
+}
+
+.confirmation-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.confirmation-totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.confirmation-totals div:last-child {
+  color: var(--green-dark);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
 .footer-note {
   padding-top: 20px;
   color: #858c84;
@@ -447,6 +623,10 @@ input::placeholder {
     gap: 15px;
   }
 
+  .catalog-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .panel {
     padding: 23px;
     border-radius: 17px;
@@ -474,6 +654,18 @@ input::placeholder {
 
   .form-row {
     gap: 8px;
+  }
+
+  .cart-line {
+    flex-wrap: wrap;
+  }
+
+  .cart-controls {
+    width: 100%;
+  }
+
+  .cart-controls label {
+    margin-right: auto;
   }
 
   .button {

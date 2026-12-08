@@ -22,10 +22,11 @@
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">CATÁLOGO · CARRITO · PEDIDO</p>
         <h1 id="page-title">Lo que necesitas,<br><span>en unos pasos.</span></h1>
-        <p class="intro-copy">Elige tus productos y revisa el total antes de confirmar.</p>
+        <p class="intro-copy">Explora el catálogo, arma tu carrito y confirma tu pedido.</p>
       </section>
 
       <p id="status" class="status" role="status" aria-live="polite">Cargando la tienda…</p>
+      <p class="simulation-notice">Simulación educativa: no se realizan pagos ni se solicitan datos personales.</p>
 
       <div class="store-layout">
         <section class="panel catalog-panel" aria-labelledby="catalog-title">
@@ -36,6 +37,37 @@
             </div>
             <span class="heading-mark" aria-hidden="true">01</span>
           </div>
+
+          <div class="catalog-tools">
+            <label class="tool-field search-field" for="search-products">
+              Buscar
+              <input id="search-products" type="search" placeholder="Nombre o código" disabled>
+            </label>
+            <label class="tool-field" for="category-filter">
+              Categoría
+              <select id="category-filter" disabled>
+                <option value="">Todas</option>
+              </select>
+            </label>
+            <label class="tool-field" for="availability-filter">
+              Disponibilidad
+              <select id="availability-filter" disabled>
+                <option value="">Todas</option>
+                <option value="Disponible">Disponible</option>
+                <option value="Últimas piezas">Últimas piezas</option>
+                <option value="Agotado">Agotado</option>
+              </select>
+            </label>
+            <label class="tool-field" for="sort-products">
+              Ordenar
+              <select id="sort-products" disabled>
+                <option value="name">Nombre A–Z</option>
+                <option value="price-asc">Precio: menor a mayor</option>
+                <option value="price-desc">Precio: mayor a menor</option>
+              </select>
+            </label>
+          </div>
+          <p id="result-count" class="result-count"></p>
           <div id="product-list" class="product-list"></div>
 
           <form id="add-form" class="form-block">
@@ -85,8 +117,6 @@
           </dl>
 
           <form id="checkout-form" class="checkout-form">
-            <label for="order-number">Número de pedido</label>
-            <input id="order-number" name="order-number" type="text" autocomplete="off" placeholder="Ej. PED-1001" disabled>
             <button id="checkout-button" class="button button-accent" type="submit" disabled>
               Confirmar pedido
               <span aria-hidden="true">→</span>
@@ -94,6 +124,7 @@
           </form>
         </section>
       </div>
+      <section id="confirmation" class="confirmation" aria-live="polite" hidden></section>
       <footer class="footer-note">Los importes se muestran en pesos mexicanos (MXN).</footer>
     </main>
   </body>
