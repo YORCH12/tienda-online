@@ -2,6 +2,8 @@
 
 Proyecto académico de una tienda por consola para explorar un catálogo, administrar un carrito y confirmar pedidos.
 
+Demo desplegada: [Tienda en línea](http://yorch12.github.io/tienda-online/web/).
+
 Las reglas de productos e inventario están en `catalogo.py`, las del carrito y los cupones en `carrito.py`, y las de pedidos y envío en `pedidos.py`. `main.py` ofrece el menú de consola y coordina las operaciones; también incluye la presentación del catálogo y carrito, y la interacción para administrar inventario.
 
 ## Qué hace
