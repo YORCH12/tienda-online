@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Tienda en línea</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script defer src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Tienda en línea, inicio">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>Tienda en línea</span>
+      </a>
+      <span class="topbar-note">Compra local, fácil y clara</span>
+    </header>
+
+    <main class="page">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">CATÁLOGO · CARRITO · PEDIDO</p>
+        <h1 id="page-title">Lo que necesitas,<br><span>en unos pasos.</span></h1>
+        <p class="intro-copy">Elige tus productos y revisa el total antes de confirmar.</p>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite">Cargando la tienda…</p>
+
+      <div class="store-layout">
+        <section class="panel catalog-panel" aria-labelledby="catalog-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">DISPONIBLES</p>
+              <h2 id="catalog-title">Catálogo</h2>
+            </div>
+            <span class="heading-mark" aria-hidden="true">01</span>
+          </div>
+          <div id="product-list" class="product-list"></div>
+
+          <form id="add-form" class="form-block">
+            <label for="product-select">Producto</label>
+            <select id="product-select" name="product" required disabled></select>
+            <div class="form-row">
+              <div class="field-grow">
+                <label for="quantity">Cantidad</label>
+                <input id="quantity" name="quantity" type="number" step="any" value="1" disabled>
+              </div>
+              <button id="add-button" class="button button-dark" type="submit" disabled>
+                Agregar
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel cart-panel" aria-labelledby="cart-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">TU SELECCIÓN</p>
+              <h2 id="cart-title">Carrito</h2>
+            </div>
+            <span class="heading-mark" aria-hidden="true">02</span>
+          </div>
+
+          <ul id="cart-lines" class="cart-lines">
+            <li class="empty-cart">Todavía no agregas productos.</li>
+          </ul>
+
+          <form id="coupon-form" class="coupon-form">
+            <label for="coupon-code">¿Tienes un cupón?</label>
+            <div class="form-row">
+              <input id="coupon-code" name="coupon" type="text" autocomplete="off" placeholder="Código del cupón" disabled>
+              <button id="coupon-button" class="button button-light" type="submit" disabled>
+                Aplicar
+              </button>
+            </div>
+            <p id="coupon-note" class="coupon-note"></p>
+          </form>
+
+          <dl class="totals">
+            <div><dt>Subtotal</dt><dd id="subtotal">$0.00</dd></div>
+            <div><dt>Descuento</dt><dd id="discount">$0.00</dd></div>
+            <div><dt>Envío</dt><dd id="shipping">$0.00</dd></div>
+            <div class="total-row"><dt>Total</dt><dd id="total">$0.00</dd></div>
+          </dl>
+
+          <form id="checkout-form" class="checkout-form">
+            <label for="order-number">Número de pedido</label>
+            <input id="order-number" name="order-number" type="text" autocomplete="off" placeholder="Ej. PED-1001" disabled>
+            <button id="checkout-button" class="button button-accent" type="submit" disabled>
+              Confirmar pedido
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </section>
+      </div>
+      <footer class="footer-note">Los importes se muestran en pesos mexicanos (MXN).</footer>
+    </main>
+  </body>
+</html>
